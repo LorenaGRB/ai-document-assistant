@@ -3,6 +3,7 @@ import uuid
 from fastapi import APIRouter, Depends, Header, HTTPException
 from fastapi.responses import StreamingResponse
 
+from app.api.dependencies.document_catalog import get_document_catalog
 from app.api.schemas.chat import ChatRequest
 from app.application.service_chat import ChatService
 from app.application.service_retrieval import RetrievalService
@@ -19,6 +20,7 @@ router = APIRouter()
 @lru_cache #to implement singleton pattern for the chat service
 def get_chat_service() -> ChatService:
     return ChatService(
+        document_catalog=get_document_catalog(),
         llm_client=AnthropicLLMClient(),
         retrieval_service=RetrievalService(embedding=OpenAIEmbeddingProvider(),vector_store=PineconeVectorStore(get_pinecone_index())),
         message_repository=SupabaseMessageRepository(),

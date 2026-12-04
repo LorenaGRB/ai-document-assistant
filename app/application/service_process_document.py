@@ -1,3 +1,4 @@
+from app.domain.documents.port_document_catalog import DocumentCatalog
 from app.domain.documents.port_document_extractor import DocumentExtractor
 from app.domain.documents.port_document_notifier import DocumentNotifier
 from app.domain.documents.port_document_repository import DocumentRepository
@@ -11,12 +12,13 @@ logger = logging.getLogger(__name__)
 
 class ProcessDocumentService:
     def __init__(self, extractor: DocumentExtractor, embedding: Embedding, vector_store: VectorStore, repository: DocumentRepository,
-                 notifier: DocumentNotifier):
+                 notifier: DocumentNotifier, document_catalog: DocumentCatalog):
         self._extractor = extractor
         self._embedding = embedding
         self._vector_store = vector_store
         self._repository = repository
         self._notifier = notifier
+        self._document_catalog = document_catalog
 
     def execute(self, file_bytes: bytes, document_id: str, document_filename: str) -> None:
         try:
@@ -36,6 +38,7 @@ class ProcessDocumentService:
 
             self._vector_store.add(chunks)
             self._repository.update_status(document_id, "processed")
+            self._catalog.clear()
             self._notifier.notify(document_id, "processed")
         except Exception as e:
             logger.exception("Failed to process document %s", document_id)

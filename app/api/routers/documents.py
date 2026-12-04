@@ -1,5 +1,6 @@
 from fastapi import APIRouter, BackgroundTasks, HTTPException, UploadFile
 from fastapi.responses import StreamingResponse
+from app.api.dependencies.document_catalog import get_document_catalog
 from app.application.service_upload_document import UploadDocumentService
 from app.application.service_process_document import ProcessDocumentService
 from app.infrastructure.memory.in_memory_document_notifier import get_document_notifier
@@ -21,7 +22,8 @@ def process_document(document_id: str, file_bytes: bytes, content_type: str, doc
         embedding=OpenAIEmbeddingProvider(),
         vector_store=PineconeVectorStore(get_pinecone_index()),
         repository=SupabaseDocumentRepository(),
-        notifier=get_document_notifier()
+        notifier=get_document_notifier(),
+        document_catalog=get_document_catalog()
     )
     service.execute(file_bytes, document_id, document_filename)
 

@@ -12,6 +12,6 @@ class InMemoryDocumentCatalog(DocumentCatalog):
             documents = self._repository.list_all()
             self._filenames = [document.filename for document in documents if document.status == "processed"]
         return self._filenames
-        
+
     def clear(self) -> None:
         self._filenames = None

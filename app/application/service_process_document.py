@@ -38,7 +38,7 @@ class ProcessDocumentService:
 
             self._vector_store.add(chunks)
             self._repository.update_status(document_id, "processed")
-            self._catalog.clear()
+            self._document_catalog.clear()
             self._notifier.notify(document_id, "processed")
         except Exception as e:
             logger.exception("Failed to process document %s", document_id)

@@ -129,6 +129,15 @@ make dev
 
 This runs `uvicorn app.main:app --reload` on `http://localhost:8000`.
 
+**Running the tests**
+
+```
+pip install -r requirements-dev.txt
+venv/bin/python -m pytest -q
+```
+
+The tests use plain fakes: they make no network calls and do not read `.env`.
+
 **3. Frontend**
 
 ```

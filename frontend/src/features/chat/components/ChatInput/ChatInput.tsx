@@ -5,18 +5,20 @@ interface ChatInputProps {
   value: string;
   onChange: (value: string) => void;
   onSend: () => void;
+  disabled?: boolean;
 }
 
-export default function ChatInput({ value, onChange, onSend }: ChatInputProps) {
+export default function ChatInput({ value, onChange, onSend, disabled }: ChatInputProps) {
   return (
     <div className="input-row">
       <input
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => e.key === "Enter" && onSend()}
-        placeholder="Ask about your documents..."
+        placeholder={disabled ? "Processing a document..." : "Ask about your documents..."}
+        disabled={disabled}
       />
-      <button className="send-btn" onClick={onSend}>
+      <button className="send-btn" onClick={onSend} disabled={disabled}>
         <Send size={16} />
       </button>
     </div>

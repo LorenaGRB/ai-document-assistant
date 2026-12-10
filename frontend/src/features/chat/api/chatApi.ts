@@ -3,12 +3,22 @@
  * which streams a text/event-stream response. Not yet wired into the UI —
  * the chat screen still runs on local mock state.
  */
-export async function* streamChat(message: string): AsyncGenerator<string> {
+export async function* streamChat(
+  message: string,
+  conversationId: string | null,
+  onConversationId: (id: string) => void,
+): AsyncGenerator<string> {
   const response = await fetch("http://127.0.0.1:8000/chat", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      ...(conversationId !== null && { "X-Conversation-Id": conversationId }),
+    },
     body: JSON.stringify({ message }),
   });
+
+  const returnedConversationId = response.headers.get("X-Conversation-Id");
+  if (returnedConversationId !== null) onConversationId(returnedConversationId);
 
   //getReader comes from the Streams API. It allows you to read a stream of data in chunks. 
   const reader = response.body!.getReader();

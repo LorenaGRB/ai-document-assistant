@@ -11,6 +11,7 @@ export default function App() {
   const { input, setInput, messages, openCitation, handleSend, toggleCitation } =
     useChatStream([]);
   const { sources, addSource } = useSources();
+  const isProcessing = sources.some((s) => s.status === "processing");
 
   return (
     <div className="app">
@@ -27,7 +28,7 @@ export default function App() {
 
         <div className="footer">
           <Telemetry />
-          <ChatInput value={input} onChange={setInput} onSend={handleSend} />
+          <ChatInput value={input} onChange={setInput} onSend={handleSend} disabled={isProcessing} />
         </div>
       </div>
     </div>

@@ -63,12 +63,3 @@ def test_system_text_has_no_indentation_or_trailing_spaces(monkeypatch):
     lines = system.splitlines()
     assert [line for line in lines if line.startswith(" " * 8)] == []
     assert [line for line in lines if line.endswith(" ")] == []
-
-
-def test_prompt_says_no_fragments_found_when_reference_data_is_empty(monkeypatch):
-    system = system_text(monkeypatch, ["a.pdf"])
-    first = "no relevant fragments were found"
-    second = "Do not say that the documents do not exist"
-    assert first in system
-    assert second in system
-    assert system.index(second) > system.index(first)

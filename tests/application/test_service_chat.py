@@ -4,6 +4,7 @@ import pytest
 
 from app.application.service_chat import ChatService
 from app.domain.chat.entity_message import Message, Role
+from app.domain.documents.entity_catalog_entry import CatalogEntry
 from app.domain.chat.entity_stored_message import MessageStatus, StoredMessage
 
 
@@ -57,13 +58,13 @@ def build(catalog):
 
 
 def test_catalog_list_reaches_llm_as_third_argument():
-    catalog = FakeCatalog(["a.pdf", "b.pdf"])
+    catalog = FakeCatalog([CatalogEntry("a.pdf", "About A"), CatalogEntry("b.pdf")])
     service, llm, repo = build(catalog)
 
     _, stream = service.send_message("hi")
     assert "".join(stream) == "hello"
 
-    assert llm.args[2] == ["a.pdf", "b.pdf"]
+    assert llm.args[2] == [CatalogEntry("a.pdf", "About A"), CatalogEntry("b.pdf")]
 
 
 def test_catalog_failure_marks_question_failed_and_reraises():
@@ -78,7 +79,7 @@ def test_catalog_failure_marks_question_failed_and_reraises():
 
 
 def test_catalog_read_once_per_send_message():
-    catalog = FakeCatalog(["a.pdf"])
+    catalog = FakeCatalog([CatalogEntry("a.pdf")])
     service, llm, repo = build(catalog)
 
     _, stream = service.send_message("hi")

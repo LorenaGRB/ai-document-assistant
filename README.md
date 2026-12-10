@@ -30,7 +30,8 @@ Ingestion and retrieval are done: chat answers are grounded in the uploaded docu
 1. `POST /documents` validates the file type and rejects a duplicate filename.
 2. The file is saved to Supabase Storage and a row is created in the `documents` table with status `processing`.
 3. A background task extracts the text (`pypdf` in layout mode for PDFs), splits it into chunks of 2000 characters (about 500 tokens) with 200 characters of overlap, embeds each chunk with OpenAI `text-embedding-3-small` (1536 dimensions), and upserts the vectors to Pinecone with metadata (`text`, `document_id`, `chunk_index`, `document_filename`).
-4. The status changes to `processed` (or `failed`, with the traceback logged) and the result is pushed to the client.
+4. A short summary of the document is generated with Claude and saved in the `documents` table before the status becomes `processed`.
+5. The status changes to `processed` (or `failed`, with the traceback logged) and the result is pushed to the client.
 
 **Chat message (retrieval implemented; history, tool and citations pending)**
 
@@ -94,7 +95,7 @@ docs/                           # design document
 - **Pinecone:** create a serverless index with 1536 dimensions and the cosine metric. The index name is free, but it must match `PINECONE_INDEX_NAME` in your `.env`. The 1536 dimensions come from the embedding model (`text-embedding-3-small`); if you use a different model, the index dimension must change with it.
 - **Supabase:** create a project, then:
   1. Create a **private** Storage bucket named exactly `AI_DOCUMENT_ASSISTANT` (the name is hard-coded in `SupabaseDocumentStorage`). It must exist before the first upload, or uploads fail. The backend uploads with the secret key and never uses public URLs, so the bucket does not need to be public.
-  2. Open the SQL Editor and run the scripts in `sql/` in order: `000_create_documents.sql`, `001_create_messages.sql`,then `002_complete_exchange.sql`. They create the tables and enable Row Level Security on them.
+ 2. Open the SQL Editor and run the scripts in `sql/` in order: `000_create_documents.sql`, `001_create_messages.sql`, then `002_complete_exchange.sql`. They create the tables and enable Row Level Security on them.
 
   The backend connects with the secret key, which bypasses Row Level Security. The tables have it enabled and no policies, so the public API cannot read or write them. The schema is applied by hand with these versioned scripts; there is no migration tool yet (see Known limitations).
 

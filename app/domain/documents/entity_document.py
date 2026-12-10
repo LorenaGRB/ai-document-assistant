@@ -8,3 +8,4 @@ class Document:
     storage_path: str
     status: str
     created_at: datetime
+    summary: str | None = None

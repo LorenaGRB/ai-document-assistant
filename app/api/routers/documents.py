@@ -6,6 +6,7 @@ from app.application.service_process_document import ProcessDocumentService
 from app.infrastructure.memory.in_memory_document_notifier import get_document_notifier
 from app.infrastructure.supabase.supabase_document_storage import SupabaseDocumentStorage
 from app.infrastructure.supabase.supabase_document_repository import SupabaseDocumentRepository
+from app.infrastructure.anthropic.anthropic_document_summarizer import AnthropicDocumentSummarizer
 from app.infrastructure.extractors.extractor_factory import get_extractor
 from app.infrastructure.openai.openai_embedding_provider import OpenAIEmbeddingProvider
 from app.infrastructure.pinecone.pinecone_client import get_pinecone_index
@@ -23,7 +24,8 @@ def process_document(document_id: str, file_bytes: bytes, content_type: str, doc
         vector_store=PineconeVectorStore(get_pinecone_index()),
         repository=SupabaseDocumentRepository(),
         notifier=get_document_notifier(),
-        document_catalog=get_document_catalog()
+        document_catalog=get_document_catalog(),
+        summarizer=AnthropicDocumentSummarizer()
     )
     service.execute(file_bytes, document_id, document_filename)
 

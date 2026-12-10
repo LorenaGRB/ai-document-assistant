@@ -15,5 +15,9 @@ class DocumentRepository(ABC):
         ...
 
     @abstractmethod
+    def update_summary(self, document_id: str, summary: str) -> None:
+        ...
+
+    @abstractmethod
     def list_all(self) -> list[Document]:
         ...

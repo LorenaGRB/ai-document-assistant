@@ -7,6 +7,7 @@ from app.domain.chat.entity_message import Message, Role
 from app.domain.chat.entity_stored_message import MessageStatus, StoredMessage
 from app.domain.chat.port_llm_client import LLMClient
 from app.domain.chat.port_message_repository import MessageRepository
+from app.domain.documents.entity_catalog_entry import CatalogEntry
 from app.domain.documents.port_document_catalog import DocumentCatalog
 
 logger = logging.getLogger(__name__)
@@ -43,7 +44,7 @@ class ChatService:
 
         return conversation_id, self._stream_and_persist(messages, rag_content, stored_question, catalog)
 
-    def _stream_and_persist(self, messages: list[Message], rag_content: str, stored_question: StoredMessage, catalog: list[str]) -> Iterator[str]:
+    def _stream_and_persist(self, messages: list[Message], rag_content: str, stored_question: StoredMessage, catalog: list[CatalogEntry]) -> Iterator[str]:
         try:
             parts: list[str] = []
             for chunk in self._llm_client.stream_reply(messages, rag_content, catalog):

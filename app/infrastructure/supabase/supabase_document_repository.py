@@ -24,11 +24,15 @@ class SupabaseDocumentRepository(DocumentRepository):
             filename=row["filename"],
             storage_path=row["storage_path"],
             status=row["status"],
-            created_at=row["created_at"]
+            created_at=row["created_at"],
+            summary=row.get("summary")
         )
 
     def update_status(self, document_id: str, status: str) -> None:
         self._client.table("documents").update({"status": status}).eq("id", document_id).execute()
+
+    def update_summary(self, document_id: str, summary: str) -> None:
+        self._client.table("documents").update({"summary": summary}).eq("id", document_id).execute()
 
     def list_all(self) -> list[Document]:
         response = self._client.table("documents").select("*").order("created_at", desc=True).execute()
@@ -38,7 +42,8 @@ class SupabaseDocumentRepository(DocumentRepository):
                 filename=row["filename"],
                 storage_path=row["storage_path"],
                 status=row["status"],
-                created_at=row["created_at"]
+                created_at=row["created_at"],
+                summary=row.get("summary")
             )
             for row in response.data
         ]
